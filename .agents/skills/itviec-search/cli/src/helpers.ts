@@ -145,9 +145,9 @@ export function parseJobCards(html: string, now: Date = new Date()): JobCard[] {
 
     results.push({
       id: slug,
-      title,
-      company,
-      location,
+      title: title,
+      company: company,
+      location: location,
       date: parsePostedDate(textOf(chunk.slice(0, 1500)), now),
       url: `https://itviec.com/it-jobs/${slug}`,
       salary,

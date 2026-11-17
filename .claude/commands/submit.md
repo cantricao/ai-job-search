@@ -1,8 +1,3 @@
----
-name: submit
-description: "Automate LinkedIn Easy Apply form filling and CV/cover letter PDF upload for a drafted application from job_search_tracker.csv (inspired by GodsScion/Auto_job_applier_linkedIn), pause on the final Review screen for user confirmation or error fixing, and automatically run /outcome to mark the application as applied once submitted. Triggered when the user types /submit or asks to auto-fill or submit a LinkedIn Easy Apply application."
----
-
 # /submit — LinkedIn Easy Apply Form Filler & Submission Workflow
 
 Inspired by [`GodsScion/Auto_job_applier_linkedIn`](https://github.com/GodsScion/Auto_job_applier_linkedIn), `/submit` bridges the gap between **`/apply`** (which drafts and compiles `cv/main_<company>_<role>.pdf` and `cover_letters/cover_<company>_<role>.pdf` and records a `drafted` row in `job_search_tracker.csv`) and **`/outcome`** (which marks the application as `applied` and archives the submitted materials).

@@ -1,6 +1,7 @@
-import { describe, test, expect } from "bun:test"
+import { describe, test, expect, afterEach } from "bun:test"
 import { runCLI, parseJSON } from "./helpers"
 import { parseJobCards, parseJobDetail, parsePostedDate, queryToPath, locationToPath } from "../src/helpers"
+import { runSearch } from "../src/commands/search"
 
 const CARD = (slug: string, title: string, company: string, posted: string, loc: string) => `
 <div class='job-card ipt-2' data-search--job-selection-job-slug-value='${slug}' data-search--pagination-target='jobCard'>
@@ -69,6 +70,14 @@ describe("itviec-search offline parsing", () => {
 })
 
 describe("itviec-search CLI", () => {
+  const originalFetch = globalThis.fetch
+  const originalStdoutWrite = process.stdout.write
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch
+    process.stdout.write = originalStdoutWrite
+  })
+
   test("search with --help shows usage", () => {
     const { stderr, exitCode } = runCLI(["--help"])
     expect(exitCode).toBe(0)
@@ -81,20 +90,45 @@ describe("itviec-search CLI", () => {
     expect(stderr).toContain("error")
   })
 
-  test("search with bogus flag still runs (ignores unknown flags)", () => {
-    const { exitCode } = runCLI(["search", "-q", "test", "--bogus"])
-    // Unknown flags are silently ignored; the search still runs
-    expect(exitCode).toBe(0)
-  })
-
   test("detail without id exits 1", () => {
     const { stderr, exitCode } = runCLI(["detail"])
     expect(exitCode).toBe(1)
     expect(stderr).toContain("error")
   })
 
-  // Live test — titles must be clean text, not HTML fragments
-  test("search returns real, clean results", () => {
+  test("runSearch returns clean contract results with mocked HTML", async () => {
+    const mockHtml =
+      CARD("ai-engineer-acme-1", "AI Engineer", "Acme &amp; Co", "Posted 2 days ago", "Ho Chi Minh") +
+      CARD("ml-engineer-beta-2", "ML Engineer", "Beta", "Posted 1 day ago", "Ha Noi")
+    globalThis.fetch = (async () => new Response(mockHtml, { status: 200 })) as unknown as typeof fetch
+
+    let stdout = ""
+    process.stdout.write = ((chunk: string | Uint8Array) => {
+      stdout += chunk.toString()
+      return true
+    }) as typeof process.stdout.write
+
+    await runSearch({ query: "AI Engineer", page: 1, limit: 3, format: "json" })
+
+    const data = JSON.parse(stdout)
+    expect(data.meta).toEqual({ count: 2, page: 1 })
+    expect(data.results.length).toBe(2)
+    for (const r of data.results) {
+      expect(r.id).toBeTruthy()
+      expect(r.title).toBeTruthy()
+      expect(r.company).toBeTruthy()
+      expect(r.title).not.toContain("<")
+      expect(r.url).toContain("itviec.com")
+    }
+  })
+
+  // Live network tests are opt-in (LIVE_TESTS=1); GitHub CI runs offline fixture checks only.
+  test.if(process.env.LIVE_TESTS === "1")("live search with bogus flag still runs", () => {
+    const { exitCode } = runCLI(["search", "-q", "test", "--bogus"])
+    expect(exitCode).toBe(0)
+  })
+
+  test.if(process.env.LIVE_TESTS === "1")("live search returns real, clean results", () => {
     const { stdout, exitCode } = runCLI([
       "search", "-q", "AI Engineer", "--limit", "3", "--format", "json",
     ])

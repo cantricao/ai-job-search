@@ -1,5 +1,5 @@
 ---
-name: vieclam24h-search
+name: vieclam24h-browser
 version: 1.0.0
 description: >
   Tìm việc làm IT trên Vieclam24h.vn — cổng tuyển dụng đa ngành phổ biến
@@ -22,7 +22,7 @@ cần **agent-browser** để tương tác và trích xuất dữ liệu.
 ### Search job listings
 
 ```bash
-bash .agents/skills/vieclam24h-search/scripts/search.sh "AI Engineer" [--limit 5]
+bash .agents/skills/vieclam24h-browser/scripts/search.sh "AI Engineer" [--limit 5]
 ```
 
 ## How it works
